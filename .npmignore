@@ -1,0 +1,10 @@
+example/
+.github/
+.expo/
+node_modules/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
+CONTRIBUTING.md
