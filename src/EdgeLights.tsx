@@ -8,7 +8,17 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { Circle } from 'react-native-svg';
+import Svg, {
+  Circle,
+  Defs,
+  FeGaussianBlur,
+  Filter,
+  G,
+  Mask,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
 
 import { pointOnPerimeter } from './perimeter';
 import { SIZES, VARIANTS } from './presets';
@@ -78,9 +88,79 @@ export function EdgeLights({
     setSize({ width: w, height: h });
   };
 
+  const peakAlpha = Math.min(Math.max(strength, 0), 1.2) * conf.alphaScale;
+
+  const innerRadius = Math.max(borderRadius - conf.ringThickness, 0);
+  const innerW = Math.max(width - conf.ringThickness * 2, 0);
+  const innerH = Math.max(height - conf.ringThickness * 2, 0);
+
   return (
     <View style={[{ position: 'relative' }, style]} onLayout={onLayout}>
       {children}
+      {width > 0 && height > 0 && (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width,
+            height,
+          }}
+        >
+          <Svg width={width} height={height}>
+            <Defs>
+              <Filter id="el-blur" x="-25%" y="-25%" width="150%" height="150%">
+                <FeGaussianBlur stdDeviation={conf.blur} />
+              </Filter>
+              <Mask id="el-ring" maskUnits="userSpaceOnUse">
+                <Rect
+                  x={0}
+                  y={0}
+                  width={width}
+                  height={height}
+                  rx={borderRadius}
+                  ry={borderRadius}
+                  fill="#fff"
+                />
+                <Rect
+                  x={conf.ringThickness}
+                  y={conf.ringThickness}
+                  width={innerW}
+                  height={innerH}
+                  rx={innerRadius}
+                  ry={innerRadius}
+                  fill="#000"
+                />
+              </Mask>
+              {colors.map((c, i) => (
+                <RadialGradient
+                  key={i}
+                  id={`el-color-${i}`}
+                  cx="50%"
+                  cy="50%"
+                  rx="50%"
+                  ry="50%"
+                  fx="50%"
+                  fy="50%"
+                >
+                  <Stop offset="0%" stopColor={c} stopOpacity={String(Math.min(peakAlpha, 1))} />
+                  <Stop offset="40%" stopColor={c} stopOpacity={String(peakAlpha * 0.5)} />
+                  <Stop offset="100%" stopColor={c} stopOpacity="0" />
+                </RadialGradient>
+              ))}
+            </Defs>
+            <G mask="url(#el-ring)">
+              <G filter="url(#el-blur)">
+                <AnimatedCircle r={conf.beamRadius} fill="url(#el-color-0)" animatedProps={props0} />
+                <AnimatedCircle r={conf.beamRadius} fill="url(#el-color-1)" animatedProps={props1} />
+                <AnimatedCircle r={conf.beamRadius} fill="url(#el-color-2)" animatedProps={props2} />
+                <AnimatedCircle r={conf.beamRadius} fill="url(#el-color-3)" animatedProps={props3} />
+              </G>
+            </G>
+          </Svg>
+        </View>
+      )}
     </View>
   );
 }
