@@ -158,6 +158,17 @@ export function EdgeLights({
                 <AnimatedCircle r={conf.beamRadius} fill="url(#el-color-3)" animatedProps={props3} />
               </G>
             </G>
+            <Rect
+              x={0.5}
+              y={0.5}
+              width={width - 1}
+              height={height - 1}
+              rx={borderRadius}
+              ry={borderRadius}
+              fill="none"
+              stroke="rgba(255,255,255,0.10)"
+              strokeWidth={1}
+            />
           </Svg>
         </View>
       )}
